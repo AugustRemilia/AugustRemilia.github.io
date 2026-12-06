@@ -111,14 +111,34 @@ giscus:
 
 5. push。
 
+## 单人写作后台
+
+线上地址：<https://augustremilia.github.io/admin/>
+
+只有 `AugustRemilia` 这个 GitHub 账号有仓库写权限，所以只有本人能发布；其他人打开页面也登录不了。
+
+首次使用：
+
+1. 打开 `/admin/`，点「使用访问令牌登录」
+2. 按弹窗里的链接去 GitHub 生成 fine-grained token
+   - 只勾选 `AugustRemilia.github.io` 这一个仓库
+   - 权限只给 **Contents: Read and write**
+3. 把 token 粘贴回来登录
+
+token 只存在浏览器的 localStorage 里，换设备或清缓存要重新登录。之后新建、编辑、传图都在这个后台里完成，点发布就会提交到 `main`，一分钟左右上线。
+
+`/admin/` 加了 `noindex` 和 `robots.txt`，不会被搜索引擎收录。
+
 ## 目录结构
 
 ```
 source/
   _posts/              文章
+  admin/               写作后台（Sveltia CMS）
   about/               关于页
   tags/ categories/    标签页、分类页
   img/                 头像、封面、favicon
+  img/uploads/         后台上传的图片
   vendor/              本地化的 Font Awesome（别删）
 _config.yml            站点配置
 _config.butterfly.yml  主题配置
