@@ -1,0 +1,80 @@
+# 站点信息
+title: 拾页
+subtitle: 读过的论文，和没想明白的事
+description: Huixian Yao 的个人博客，记录论文笔记和技术备忘。
+keywords: 论文笔记, 机器学习, 读论文, Huixian Yao
+author: Huixian Yao
+language: zh-CN
+timezone: Asia/Shanghai
+
+# 网址：GitHub Pages 用户站根地址
+url: https://augustremilia.github.io
+root: /
+permalink: posts/:year/:month/:day/:title/
+permalink_defaults:
+pretty_urls:
+  trailing_index: true
+  trailing_html: true
+
+# 目录
+source_dir: source
+public_dir: public
+tag_dir: tags
+archive_dir: archives
+category_dir: categories
+code_dir: downloads/code
+i18n_dir: :lang
+skip_render:
+
+# 写作
+new_post_name: :year-:month-:day-:title.md
+default_layout: post
+titlecase: false
+external_link:
+  enable: true
+  field: site
+  exclude: ''
+filename_case: 0
+render_drafts: false
+post_asset_folder: true
+relative_link: false
+future: true
+syntax_highlighter: highlight.js
+highlight:
+  line_number: true
+  auto_detect: false
+  tab_replace: ''
+  wrap: true
+  hljs: false
+prismjs:
+  preprocess: true
+  line_number: true
+  tab_replace: ''
+
+# 让文章里的 ![](图片.png) 能找到同目录的资源文件夹
+marked:
+  prependRoot: true
+  postAsset: true
+
+# 首页
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+
+default_category: 未分类
+category_map:
+tag_map:
+
+# 日期
+meta_generator: true
+date_format: YYYY-MM-DD
+time_format: HH:mm:ss
+updated_option: date
+
+# 分页
+per_page: 10
+pagination_dir: page
+
+# 主题
+theme: butterfly

@@ -1,0 +1,153 @@
+# 这个文件只写要覆盖的主题默认值，其余保持主题自带设置。
+
+# 导航栏
+nav:
+  logo:
+  display_title: true
+  display_post_title: true
+  fixed: true
+
+# 首页大标题下的一句话
+subtitle:
+  enable: true
+  effect: false
+  sub:
+    - 读过的论文，和没想明白的事
+
+menu:
+  首页: / || fas fa-home
+  归档: /archives/ || fas fa-archive
+  标签: /tags/ || fas fa-tags
+  分类: /categories/ || fas fa-folder-open
+  关于: /about/ || fas fa-user
+
+social:
+  fab fa-github: "https://github.com/AugustRemilia || GitHub || #24292e"
+  fas fa-envelope: "mailto:yaohuixian@hunnu.edu.cn || Email || #4a7dbe"
+
+# 图片
+favicon: /img/favicon.svg
+
+avatar:
+  img: /img/avatar.svg
+  effect: false
+
+index_img: /img/cover-1.svg
+default_top_img: /img/cover-1.svg
+archive_img: /img/cover-2.svg
+tag_img: /img/cover-2.svg
+category_img: /img/cover-2.svg
+
+cover:
+  index_enable: true
+  aside_enable: true
+  archives_enable: true
+  default_cover:
+    - /img/cover-1.svg
+    - /img/cover-2.svg
+
+# 文章页只显示发表时间（updated 没有单独维护时不必重复）
+post_meta:
+  post:
+    date_type: created
+
+# 侧边栏
+aside:
+  card_author:
+    description: 读论文，写笔记，偶尔跑代码。
+    button:
+      enable: true
+      icon: fab fa-github
+      text: GitHub
+      link: https://github.com/AugustRemilia
+  card_announcement:
+    content: 这里主要放论文笔记，更新随缘。
+  card_recent_post:
+    limit: 5
+  card_categories:
+    limit: 6
+  card_tags:
+    limit: 30
+  card_archives:
+    limit: 6
+  card_webinfo:
+    enable: true
+
+# 搜索（本地搜索，不需要联网服务）
+search:
+  use: local_search
+  placeholder: 搜论文、关键词或结论
+
+# 数学公式：需要时把 use 改成 katex 或 mathjax，见 README
+math:
+  use:
+
+# 评论：填好下面的 giscus 信息后，把 use 改成 Giscus
+comments:
+  use:
+  text: true
+  lazyload: false
+  count: false
+
+giscus:
+  repo:
+  repo_id:
+  category_id:
+  light_theme: light
+  dark_theme: dark
+  js:
+  option:
+    data-mapping: pathname
+    data-strict: "0"
+    data-reactions-enabled: "1"
+    data-emit-metadata: "0"
+    data-input-position: top
+    data-lang: zh-CN
+
+# 主题色
+theme_color:
+  enable: true
+  main: "#3a6d68"
+  paginator: "#3a6d68"
+  button_hover: "#b5623c"
+  text_selection: "#cfe0dc"
+  link_color: "#3a6d68"
+  meta_color: "#8a857c"
+  hr_color: "#ddd6c8"
+  code_foreground: "#a8452f"
+  code_background: "rgba(58, 109, 104, .06)"
+  toc_color: "#3a6d68"
+  blockquote_padding_color: "#3a6d68"
+  blockquote_background_color: "rgba(58, 109, 104, .05)"
+  scrollbar_color: "#3a6d68"
+
+# 跟随系统深浅色
+darkmode:
+  enable: true
+  button: true
+  autoChangeMode: 1
+
+# 页脚
+footer:
+  owner:
+    enable: true
+    since: 2026
+  copyright:
+    enable: true
+    version: true
+
+# 访问统计：busuanzi，免费第三方服务。不想要就把三项都改成 false
+busuanzi:
+  site_uv: true
+  site_pv: true
+  page_pv: true
+
+# 首页封面不要占满整屏，露出下面的文章列表
+inject:
+  head:
+    - '<style>#page-header.full_page{height:64vh;min-height:400px;max-height:720px}#page-header.full_page #site-title{color:#fff}#page-header.full_page #site-subtitle{color:rgba(255,255,255,.86);letter-spacing:.06em}#page-header:not(.nav-fixed) #nav #toggle-menu,#page-header:not(.nav-fixed) #nav #toggle-menu .site-page{color:#fff}#page-header #site_social_icons .social-icon i{color:#e8e4dc !important}</style>'
+
+# 图标本地化：不依赖 jsDelivr，手机端菜单按钮也能正常显示
+CDN:
+  option:
+    fontawesome: /vendor/fontawesome/css/all.min.css
