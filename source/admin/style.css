@@ -125,6 +125,52 @@ a { color: var(--accent); }
 .editor-bar { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; }
 .muted { color: var(--muted); font-size: 13px; }
 
+#editor { background: var(--card); }
+
+.ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-color: var(--line);
+  border-radius: 8px 8px 0 0;
+  background: #fbf8f1;
+}
+
+.ql-container.ql-snow {
+  border-color: var(--line);
+  border-radius: 0 0 8px 8px;
+  font: inherit;
+  font-size: 15px;
+}
+
+.ql-editor {
+  min-height: 52vh;
+  padding: 18px 20px;
+  line-height: 1.8;
+}
+
+.ql-editor img { max-width: 100%; }
+.ql-editor pre.ql-syntax { background: #f3efe6; border-radius: 6px; }
+
+#html-source {
+  display: block;
+  width: 100%;
+  min-height: 52vh;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  resize: vertical;
+  outline: none;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+
+#html-source:focus { border-color: #b9cbc6; }
+#html-source[hidden] { display: none; }
+
 .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 
 #body {

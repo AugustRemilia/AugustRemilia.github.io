@@ -146,6 +146,7 @@ busuanzi:
 inject:
   head:
     - '<style>#page-header.full_page{height:64vh;min-height:400px;max-height:720px}#page-header.full_page #site-title{color:#fff}#page-header.full_page #site-subtitle{color:rgba(255,255,255,.86);letter-spacing:.06em}#page-header:not(.nav-fixed) #nav #toggle-menu,#page-header:not(.nav-fixed) #nav #toggle-menu .site-page{color:#fff}#page-header #site_social_icons .social-icon i{color:#e8e4dc !important}</style>'
+    - '<link rel="stylesheet" href="/css/rich-text.css">'
 
 # 图标本地化：不依赖 jsDelivr，手机端菜单按钮也能正常显示
 CDN:
