@@ -15,6 +15,7 @@
   let current = null;
   let activeQuill = null;
   let sourceMode = false;
+  let selectedTax = { categories: [], tags: [] };
   let search = '';
   let toastTimer = null;
 
@@ -400,6 +401,99 @@
     </button>`;
   }
 
+  function taxonomyCounts(key) {
+    const map = new Map();
+    for (const p of posts) {
+      for (const raw of toArr(p.fm[key])) {
+        const value = String(raw).trim();
+        if (value) map.set(value, (map.get(value) || 0) + 1);
+      }
+    }
+    return Array.from(map.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh'));
+  }
+
+  function initPicker(key) {
+    const root = document.getElementById(`pick-${key}`);
+    const chips = document.getElementById(`chips-${key}`);
+    const input = document.getElementById(`input-${key}`);
+    const menu = document.getElementById(`menu-${key}`);
+    if (!root || !chips || !input || !menu) return;
+
+    const all = taxonomyCounts(key);
+
+    const drawChips = () => {
+      chips.innerHTML = selectedTax[key]
+        .map((v) => `<span class="chip">${esc(v)}<button type="button" data-value="${esc(v)}" aria-label="移除">×</button></span>`)
+        .join('');
+      chips.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedTax[key] = selectedTax[key].filter((x) => x !== btn.dataset.value);
+          drawChips();
+          drawMenu();
+        });
+      });
+    };
+
+    const drawMenu = () => {
+      const q = input.value.trim();
+      const lower = q.toLowerCase();
+      const available = all.filter(
+        ([v]) => !selectedTax[key].includes(v) && (!q || v.toLowerCase().includes(lower))
+      );
+      let html = available
+        .map(([v, c]) => `<button type="button" data-value="${esc(v)}"><span>${esc(v)}</span><span class="count">${c}</span></button>`)
+        .join('');
+      if (q && !all.some(([v]) => v.toLowerCase() === lower) && !selectedTax[key].some((v) => v.toLowerCase() === lower)) {
+        html = `<button type="button" data-new="1"><span>新建「${esc(q)}」</span></button>` + html;
+      }
+      if (!html) html = '<div class="empty">没有可选项，输入新名称后按回车</div>';
+      menu.innerHTML = html;
+      menu.hidden = false;
+      menu.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const value = btn.dataset.new ? input.value.trim() : btn.dataset.value;
+          if (!value) return;
+          if (!selectedTax[key].includes(value)) selectedTax[key].push(value);
+          input.value = '';
+          drawChips();
+          menu.hidden = true;
+          input.focus();
+        });
+      });
+    };
+
+    input.addEventListener('focus', drawMenu);
+    input.addEventListener('input', drawMenu);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const value = input.value.trim();
+        if (value && !selectedTax[key].includes(value)) selectedTax[key].push(value);
+        input.value = '';
+        drawChips();
+        menu.hidden = true;
+      } else if (e.key === 'Backspace' && !input.value && selectedTax[key].length) {
+        selectedTax[key].pop();
+        drawChips();
+        drawMenu();
+      } else if (e.key === 'Escape') {
+        menu.hidden = true;
+      }
+    });
+    input.addEventListener('blur', () => setTimeout(() => { menu.hidden = true; }, 180));
+    menu.addEventListener('mousedown', (e) => e.preventDefault());
+
+    drawChips();
+  }
+
+  function updateArchiveHint() {
+    const el = document.getElementById('archive-hint');
+    const dateEl = document.getElementById('f-date');
+    if (!el || !dateEl) return;
+    const m = String(dateEl.value || '').match(/^(\d{4})-(\d{2})/);
+    el.textContent = m ? `归档：${m[1]} 年 ${Number(m[2])} 月` : '';
+  }
+
   function newPost() {
     current = { path: null, sha: null, fm: {}, body: '' };
     renderEditor();
@@ -413,6 +507,10 @@
   function renderEditor() {
     sourceMode = false;
     const fm = current.fm || {};
+    selectedTax = {
+      categories: toArr(fm.categories).slice(),
+      tags: toArr(fm.tags).slice()
+    };
     const isEdit = Boolean(current.sha);
     const dateVal = toInputDate(fm.date);
 
@@ -431,13 +529,22 @@
           </label>
           <label class="field">日期
             <input id="f-date" type="datetime-local" value="${dateVal}" />
+            <span class="archive-hint" id="archive-hint"></span>
           </label>
-          <label class="field">标签
-            <input id="f-tags" value="${esc(toArr(fm.tags).join(', '))}" placeholder="用逗号分隔" />
-          </label>
-          <label class="field">分类
-            <input id="f-cats" value="${esc(toArr(fm.categories).join(', '))}" placeholder="用逗号分隔" />
-          </label>
+          <div class="field">标签
+            <div class="picker" id="pick-tags">
+              <div class="chips" id="chips-tags"></div>
+              <input id="input-tags" class="picker-input" placeholder="选择已有标签，或输入新标签" autocomplete="off" />
+              <div class="picker-menu" id="menu-tags" hidden></div>
+            </div>
+          </div>
+          <div class="field">分类
+            <div class="picker" id="pick-categories">
+              <div class="chips" id="chips-categories"></div>
+              <input id="input-categories" class="picker-input" placeholder="选择已有分类，或输入新分类" autocomplete="off" />
+              <div class="picker-menu" id="menu-categories" hidden></div>
+            </div>
+          </div>
           <label class="field">封面
             <input id="f-cover" value="${esc(fm.cover || '')}" placeholder="/img/cover-1.svg" />
           </label>
@@ -457,6 +564,11 @@
         <div id="editor"></div>
         <textarea id="html-source" spellcheck="false" hidden></textarea>
       </main>`;
+
+    initPicker('tags');
+    initPicker('categories');
+    document.getElementById('f-date').addEventListener('input', updateArchiveHint);
+    updateArchiveHint();
 
     const initialHtml = /^\s*</.test(String(current.body || ''))
       ? current.body
@@ -569,8 +681,8 @@
     return {
       title: get('f-title').trim(),
       date: fromInputDate(get('f-date')),
-      tags: splitList(get('f-tags')),
-      categories: splitList(get('f-cats')),
+      tags: selectedTax.tags.slice(),
+      categories: selectedTax.categories.slice(),
       description: get('f-desc').trim(),
       cover: get('f-cover').trim()
     };
