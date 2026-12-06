@@ -1,0 +1,30 @@
+/* 富文本正文在博客页面的样式：Quill 用 class 表示字号、字体、对齐和缩进 */
+.ql-align-center { text-align: center; }
+.ql-align-right { text-align: right; }
+.ql-align-justify { text-align: justify; }
+
+.ql-size-small { font-size: 0.85em; }
+.ql-size-large { font-size: 1.5em; }
+.ql-size-huge { font-size: 2.2em; }
+
+.ql-font-serif {
+  font-family: Georgia, "Times New Roman", "Songti SC", "SimSun", serif;
+}
+.ql-font-monospace {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+
+.ql-indent-1 { margin-left: 2em; }
+.ql-indent-2 { margin-left: 4em; }
+.ql-indent-3 { margin-left: 6em; }
+.ql-indent-4 { margin-left: 8em; }
+
+.ql-syntax,
+.post-content pre {
+  overflow: auto;
+}
+
+.post-content img {
+  max-width: 100%;
+  height: auto;
+}

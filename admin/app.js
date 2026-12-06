@@ -13,6 +13,8 @@
   let token = localStorage.getItem(TOKEN_KEY) || '';
   let posts = [];
   let current = null;
+  let activeQuill = null;
+  let sourceMode = false;
   let search = '';
   let toastTimer = null;
 
@@ -248,6 +250,30 @@
     return tpl.innerHTML;
   }
 
+  function cleanQuill(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    tpl.content.querySelectorAll('.ql-ui').forEach((n) => n.remove());
+    tpl.content.querySelectorAll('ol').forEach((ol) => {
+      const items = Array.from(ol.children).filter((el) => el.tagName === 'LI');
+      if (items.length && items.every((li) => li.getAttribute('data-list') === 'bullet')) {
+        const ul = document.createElement('ul');
+        while (ol.firstChild) ul.appendChild(ol.firstChild);
+        ol.replaceWith(ul);
+      }
+    });
+    tpl.content.querySelectorAll('li[data-list]').forEach((li) => li.removeAttribute('data-list'));
+    tpl.content.querySelectorAll('.ql-code-block-container').forEach((box) => {
+      const lines = Array.from(box.querySelectorAll('.ql-code-block')).map((d) => d.textContent);
+      const pre = document.createElement('pre');
+      const code = document.createElement('code');
+      code.textContent = lines.join('\n');
+      pre.appendChild(code);
+      box.replaceWith(pre);
+    });
+    return tpl.innerHTML;
+  }
+
   function renderLogin(message) {
     app.innerHTML = `
       <div class="login">
@@ -385,6 +411,7 @@
   }
 
   function renderEditor() {
+    sourceMode = false;
     const fm = current.fm || {};
     const isEdit = Boolean(current.sha);
     const dateVal = toInputDate(fm.date);
@@ -420,37 +447,111 @@
         </div>
 
         <div class="editor-bar">
-          <span class="muted">正文（Markdown）</span>
+          <span class="muted">正文</span>
           <div class="spacer"></div>
+          <button class="btn" id="source-toggle">HTML</button>
           <button class="btn" id="upload">插入图片</button>
-          <button class="btn mobile-only" id="toggle-preview">预览</button>
           <input type="file" id="file" accept="image/*" hidden />
         </div>
 
-        <div class="panes" id="panes">
-          <textarea id="body" spellcheck="false" placeholder="在这里写正文…">${esc(current.body || '')}</textarea>
-          <div class="preview" id="preview"></div>
-        </div>
+        <div id="editor"></div>
+        <textarea id="html-source" spellcheck="false" hidden></textarea>
       </main>`;
 
-    const bodyEl = document.getElementById('body');
-    const previewEl = document.getElementById('preview');
+    const initialHtml = /^\s*</.test(String(current.body || ''))
+      ? current.body
+      : marked.parse(current.body || '');
 
-    const updatePreview = () => {
-      try {
-        previewEl.innerHTML = sanitize(marked.parse(bodyEl.value || ''));
-      } catch (_) {
-        previewEl.textContent = '预览渲染失败';
+    activeQuill = new Quill('#editor', {
+      theme: 'snow',
+      placeholder: '开始写…',
+      modules: {
+        toolbar: [
+          [{ font: ['serif', 'monospace', false] }, { size: ['small', false, 'large', 'huge'] }],
+          [{ header: [1, 2, 3, false] }],
+          ['bold', 'italic', 'underline', 'strike'],
+          [{ color: [] }, { background: [] }],
+          [{ list: 'ordered' }, { list: 'bullet' }],
+          [{ align: [] }],
+          ['blockquote', 'code-block'],
+          ['link', 'image'],
+          ['clean']
+        ]
       }
-    };
-    let timer = null;
-    bodyEl.addEventListener('input', () => {
-      clearTimeout(timer);
-      timer = setTimeout(updatePreview, 160);
     });
-    updatePreview();
 
-    document.getElementById('back').addEventListener('click', renderList);
+    const hasTable = /<table[\s>]/i.test(initialHtml || '');
+    if (initialHtml && initialHtml.trim() && !hasTable) {
+      activeQuill.clipboard.dangerouslyPasteHTML(initialHtml, 'silent');
+    }
+
+    const sourceEl = document.getElementById('html-source');
+    const sourceBtn = document.getElementById('source-toggle');
+    const toolbarEl = activeQuill.getModule('toolbar').container;
+
+    function currentHtml() {
+      return typeof activeQuill.getSemanticHTML === 'function'
+        ? activeQuill.getSemanticHTML()
+        : cleanQuill(activeQuill.root.innerHTML);
+    }
+
+    function showSource() {
+      sourceMode = true;
+      sourceEl.value = currentHtml();
+      sourceEl.hidden = false;
+      document.getElementById('editor').hidden = true;
+      toolbarEl.style.display = 'none';
+      sourceBtn.textContent = '富文本';
+    }
+
+    function hideSource() {
+      sourceMode = false;
+      activeQuill.clipboard.dangerouslyPasteHTML(sourceEl.value || '<p><br></p>', 'silent');
+      sourceEl.hidden = true;
+      document.getElementById('editor').hidden = false;
+      toolbarEl.style.display = '';
+      sourceBtn.textContent = 'HTML';
+    }
+
+    sourceBtn.addEventListener('click', () => {
+      if (sourceMode) hideSource();
+      else showSource();
+    });
+
+    if (hasTable) {
+      showSource();
+      sourceEl.value = initialHtml;
+      toast('这篇含表格，已用 HTML 模式打开');
+    }
+
+    activeQuill.getModule('toolbar').addHandler('image', () => {
+      document.getElementById('file').click();
+    });
+
+    const tips = {
+      'ql-bold': '加粗',
+      'ql-italic': '斜体',
+      'ql-underline': '下划线',
+      'ql-strike': '删除线',
+      'ql-blockquote': '引用',
+      'ql-code-block': '代码块',
+      'ql-link': '链接',
+      'ql-image': '图片',
+      'ql-clean': '清除格式',
+      'ql-list': '列表',
+      'ql-align': '对齐',
+      'ql-color': '文字颜色',
+      'ql-background': '背景色',
+      'ql-font': '字体',
+      'ql-size': '字号',
+      'ql-header': '标题级别'
+    };
+    activeQuill.getModule('toolbar').container.querySelectorAll('button, .ql-picker').forEach((node) => {
+      const key = Array.from(node.classList).find((c) => tips[c]);
+      if (key) node.title = tips[key];
+    });
+
+    document.getElementById('back').addEventListener('click', () => { activeQuill = null; renderList(); });
     document.getElementById('save').addEventListener('click', save);
     document.getElementById('upload').addEventListener('click', () => document.getElementById('file').click());
     document.getElementById('file').addEventListener('change', (e) => {
@@ -458,15 +559,6 @@
       if (file) uploadImage(file);
       e.target.value = '';
     });
-
-    const toggle = document.getElementById('toggle-preview');
-    if (toggle) {
-      toggle.addEventListener('click', () => {
-        const panes = document.getElementById('panes');
-        panes.classList.toggle('show-preview');
-        toggle.textContent = panes.classList.contains('show-preview') ? '编辑' : '预览';
-      });
-    }
 
     const del = document.getElementById('del');
     if (del) del.addEventListener('click', removePost);
@@ -480,8 +572,7 @@
       tags: splitList(get('f-tags')),
       categories: splitList(get('f-cats')),
       description: get('f-desc').trim(),
-      cover: get('f-cover').trim(),
-      body: get('body')
+      cover: get('f-cover').trim()
     };
   }
 
@@ -489,13 +580,21 @@
     const form = readForm();
     if (!form.title) return toast('标题不能为空', 'err');
 
+    const bodyHtml = sourceMode
+      ? document.getElementById('html-source').value
+      : (activeQuill
+          ? (typeof activeQuill.getSemanticHTML === 'function'
+              ? activeQuill.getSemanticHTML()
+              : cleanQuill(activeQuill.root.innerHTML))
+          : '');
+
     const btn = document.getElementById('save');
     btn.disabled = true;
     btn.textContent = '发布中…';
 
     try {
       const path = current.path || newPath(form.date, form.title);
-      const text = serialize(form, form.body);
+      const text = serialize(form, bodyHtml);
       const payload = {
         message: `${current.sha ? 'update' : 'post'}: ${form.title}`,
         content: b64Encode(text),
@@ -574,14 +673,20 @@
         body: JSON.stringify({ message: `upload: ${name}`, content: b64, branch: BRANCH })
       });
 
-      const bodyEl = document.getElementById('body');
-      const snippet = `![图片](/img/uploads/${encodeURIComponent(name)})`;
-      const start = bodyEl.selectionStart;
-      const end = bodyEl.selectionEnd;
-      bodyEl.value = bodyEl.value.slice(0, start) + snippet + bodyEl.value.slice(end);
-      bodyEl.focus();
-      bodyEl.selectionStart = bodyEl.selectionEnd = start + snippet.length;
-      bodyEl.dispatchEvent(new Event('input'));
+      const url = `/img/uploads/${encodeURIComponent(name)}`;
+      if (sourceMode) {
+        const src = document.getElementById('html-source');
+        const snippet = `<img src="${url}" alt="图片">`;
+        const start = src.selectionStart;
+        const end = src.selectionEnd;
+        src.value = src.value.slice(0, start) + snippet + src.value.slice(end);
+        src.focus();
+        src.selectionStart = src.selectionEnd = start + snippet.length;
+      } else if (activeQuill) {
+        const range = activeQuill.getSelection(true) || { index: activeQuill.getLength() };
+        activeQuill.insertEmbed(range.index, 'image', url, 'user');
+        activeQuill.setSelection(range.index + 1, 0, 'silent');
+      }
       toast('图片已上传，发布后生效');
     } catch (e) {
       toast(e.message, 'err');
