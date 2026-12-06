@@ -4,13 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'"
+    />
     <title>写作后台 · 拾页</title>
     <link rel="icon" href="/img/favicon.svg" />
-    <style>
-      html, body { margin: 0; height: 100%; background: #f7f5f0; }
-    </style>
+    <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <script src="./sveltia-cms.js"></script>
+    <div id="app"></div>
+    <div id="toast" role="status"></div>
+    <script src="./marked.umd.js"></script>
+    <script src="./app.js"></script>
   </body>
 </html>

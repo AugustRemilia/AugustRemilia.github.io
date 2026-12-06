@@ -134,7 +134,7 @@ token 只存在浏览器的 localStorage 里，换设备或清缓存要重新登
 ```
 source/
   _posts/              文章
-  admin/               写作后台（Sveltia CMS）
+  admin/               写作后台（单页编辑器，约 80KB）
   about/               关于页
   tags/ categories/    标签页、分类页
   img/                 头像、封面、favicon
